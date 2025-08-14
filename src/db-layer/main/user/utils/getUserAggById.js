@@ -1,7 +1,7 @@
 const { HttpServerError, NotFoundError } = require("common");
 const { hexaLogger } = require("common");
 
-const { User } = require("models");
+const { User, UserGroup, UserGroupMember } = require("models");
 const { Op } = require("sequelize");
 
 const getUserAggById = async (userId) => {

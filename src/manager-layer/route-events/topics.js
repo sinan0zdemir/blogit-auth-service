@@ -6,4 +6,12 @@ module.exports = {
   PasswordUpdatedTopic: "blogit-auth-service-password-updated",
   UserRetrivedTopic: "blogit-auth-service-user-retrived",
   UsersListedTopic: "blogit-auth-service-users-listed",
+  GroupCreatedTopic: "blogit-auth-service-group-created",
+  GroupUpdatedTopic: "blogit-auth-service-group-updated",
+  GroupRetrivedTopic: "blogit-auth-service-group-retrived",
+  GroupsListedTopic: "blogit-auth-service-groups-listed",
+  GroupmemberCreatedTopic: "blogit-auth-service-groupmember-created",
+  GroupmemberDeletedTopic: "blogit-auth-service-groupmember-deleted",
+  GroupmemberRetrivedTopic: "blogit-auth-service-groupmember-retrived",
+  GroupmembersListedTopic: "blogit-auth-service-groupmembers-listed",
 };

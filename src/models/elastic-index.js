@@ -14,11 +14,38 @@ const userMapping = {
   createdAt: { type: "date" },
   updatedAt: { type: "date" },
 };
+const userGroupMapping = {
+  id: { type: "keyword" },
+  _owner: { type: "keyword" },
+  groupName: { type: "keyword", index: true },
+  avatar: { type: "keyword", index: false },
+  isActive: { type: "boolean" },
+  recordVersion: { type: "integer" },
+  createdAt: { type: "date" },
+  updatedAt: { type: "date" },
+};
+const userGroupMemberMapping = {
+  id: { type: "keyword" },
+  _owner: { type: "keyword" },
+  groupId: { type: "keyword", index: true },
+  userId: { type: "keyword", index: true },
+  ownerId: { type: "keyword", index: true },
+  isActive: { type: "boolean" },
+  recordVersion: { type: "integer" },
+  createdAt: { type: "date" },
+  updatedAt: { type: "date" },
+};
 
 const updateElasticIndexMappings = async () => {
   try {
     ElasticIndexer.addMapping("user", userMapping);
     await new ElasticIndexer("user").updateMapping(userMapping);
+    ElasticIndexer.addMapping("userGroup", userGroupMapping);
+    await new ElasticIndexer("userGroup").updateMapping(userGroupMapping);
+    ElasticIndexer.addMapping("userGroupMember", userGroupMemberMapping);
+    await new ElasticIndexer("userGroupMember").updateMapping(
+      userGroupMemberMapping,
+    );
   } catch (err) {
     hexaLogger.insertError(
       "UpdateElasticIndexMappingsError",

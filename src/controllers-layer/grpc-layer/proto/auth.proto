@@ -13,6 +13,19 @@ message user {
     string avatar = 5;
     bool emailVerified = 6;
 }
+message userGroup {
+    string id = 1;
+    string groupName = 2;
+    string avatar = 3;
+}
+message userGroupMember {
+    string id = 1;
+    string groupId = 2;
+    string userId = 3;
+    string ownerId = 4;
+}
+
+
 
 
 
@@ -68,7 +81,8 @@ message CurrentUserReply {
     string roleId = 5;
     string avatar = 6;
     bool emailVerified = 7;
-        string accessToken = 8;
+            repeated string userGroupNames = 8;
+    repeated string userGroupIdList = 9;string accessToken = 10;
 }
 
 message HelloMessageReply {

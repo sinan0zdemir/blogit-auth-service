@@ -1,4 +1,6 @@
 const userFunctions = require("./user");
+const userGroupFunctions = require("./userGroup");
+const userGroupMemberFunctions = require("./userGroupMember");
 
 module.exports = {
   // main Database
@@ -23,4 +25,44 @@ module.exports = {
   deleteUserById: userFunctions.deleteUserById,
   deleteUserByQuery: userFunctions.deleteUserByQuery,
   getUserByEmail: userFunctions.getUserByEmail,
+  // UserGroup Db Object
+  dbCreateGroup: userGroupFunctions.dbCreateGroup,
+  dbUpdateGroup: userGroupFunctions.dbUpdateGroup,
+  dbGetGroup: userGroupFunctions.dbGetGroup,
+  dbListGroups: userGroupFunctions.dbListGroups,
+  createUserGroup: userGroupFunctions.createUserGroup,
+  getIdListOfUserGroupByField: userGroupFunctions.getIdListOfUserGroupByField,
+  getUserGroupById: userGroupFunctions.getUserGroupById,
+  getUserGroupAggById: userGroupFunctions.getUserGroupAggById,
+  getUserGroupListByQuery: userGroupFunctions.getUserGroupListByQuery,
+  getUserGroupStatsByQuery: userGroupFunctions.getUserGroupStatsByQuery,
+  getUserGroupByQuery: userGroupFunctions.getUserGroupByQuery,
+  updateUserGroupById: userGroupFunctions.updateUserGroupById,
+  updateUserGroupByIdList: userGroupFunctions.updateUserGroupByIdList,
+  updateUserGroupByQuery: userGroupFunctions.updateUserGroupByQuery,
+  deleteUserGroupById: userGroupFunctions.deleteUserGroupById,
+  deleteUserGroupByQuery: userGroupFunctions.deleteUserGroupByQuery,
+  // UserGroupMember Db Object
+  dbCreateGroupmember: userGroupMemberFunctions.dbCreateGroupmember,
+  dbDeleteGroupmember: userGroupMemberFunctions.dbDeleteGroupmember,
+  dbGetGroupmember: userGroupMemberFunctions.dbGetGroupmember,
+  dbListGroupmembers: userGroupMemberFunctions.dbListGroupmembers,
+  createUserGroupMember: userGroupMemberFunctions.createUserGroupMember,
+  getIdListOfUserGroupMemberByField:
+    userGroupMemberFunctions.getIdListOfUserGroupMemberByField,
+  getUserGroupMemberById: userGroupMemberFunctions.getUserGroupMemberById,
+  getUserGroupMemberAggById: userGroupMemberFunctions.getUserGroupMemberAggById,
+  getUserGroupMemberListByQuery:
+    userGroupMemberFunctions.getUserGroupMemberListByQuery,
+  getUserGroupMemberStatsByQuery:
+    userGroupMemberFunctions.getUserGroupMemberStatsByQuery,
+  getUserGroupMemberByQuery: userGroupMemberFunctions.getUserGroupMemberByQuery,
+  updateUserGroupMemberById: userGroupMemberFunctions.updateUserGroupMemberById,
+  updateUserGroupMemberByIdList:
+    userGroupMemberFunctions.updateUserGroupMemberByIdList,
+  updateUserGroupMemberByQuery:
+    userGroupMemberFunctions.updateUserGroupMemberByQuery,
+  deleteUserGroupMemberById: userGroupMemberFunctions.deleteUserGroupMemberById,
+  deleteUserGroupMemberByQuery:
+    userGroupMemberFunctions.deleteUserGroupMemberByQuery,
 };

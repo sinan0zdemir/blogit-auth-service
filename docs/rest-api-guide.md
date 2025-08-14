@@ -229,6 +229,25 @@ _User Resource Properties_
 | **avatar** | String | | | _The avatar url of the user. A random avatar will be generated if not provided_ |
 | **emailVerified** | Boolean | | | _A boolean value to represent the email verification status of the user._ |
 
+### UserGroup resource
+
+_Resource Definition_ : A data object that stores the user group information.
+_UserGroup Resource Properties_
+| Name | Type | Required | Default | Definition |
+| ---- | ---- | -------- | ------- | ---------- |
+| **groupName** | String | | | _ A string value to represent the group name._ |
+| **avatar** | String | | | _ A string value to represent the groups icon._ |
+
+### UserGroupMember resource
+
+_Resource Definition_ : A data object that stores the members of the user group.
+_UserGroupMember Resource Properties_
+| Name | Type | Required | Default | Definition |
+| ---- | ---- | -------- | ------- | ---------- |
+| **groupId** | ID | | | _ An ID value to represent the group that the user is asssigned as a memeber to._ |
+| **userId** | ID | | | _ An ID value to represent the user that is assgined as a member to the group._ |
+| **ownerId** | ID | | | _An ID value to represent the admin user who assgined the member._ |
+
 ## Crud Routes
 
 ### Route: registerUser
@@ -626,6 +645,471 @@ Following JSON represents the most comprehensive form of the **`users`** object 
   "appVersion": "Version",
   "rowCount": "\"Number\"",
   "users": [{ "id": "ID", "isActive": true }, {}, {}],
+  "paging": {
+    "pageNumber": "Number",
+    "pageRowCount": "NUmber",
+    "totalRowCount": "Number",
+    "pageCount": "Number"
+  },
+  "filters": [],
+  "uiPermissions": []
+}
+```
+
+### Route: createGroup
+
+_Route Definition_ : This route is used by admin roles to create a new usergroup manually from admin panels
+
+_Route Type_ : create
+
+_Default access route_ : _POST_ `/group`
+
+#### Parameters
+
+The createGroup api has got 2 parameters
+
+| Parameter | Type   | Required | Population              |
+| --------- | ------ | -------- | ----------------------- |
+| avatar    | String | false    | request.body?.avatar    |
+| groupName | String | true     | request.body?.groupName |
+
+To access the route the session should validated across these validations.
+
+```js
+/* 
+Validation Check: Check if the logged in user has [superAdmin-admin-saasAdmin] roles
+This validation will be executed on layer1
+*/
+if (
+  !(
+    this.userHasRole(this.ROLES.superAdmin) ||
+    this.userHasRole(this.ROLES.admin) ||
+    this.userHasRole(this.ROLES.saasAdmin)
+  )
+) {
+  throw new ForbiddenError(
+    "errMsg_userShoudlHave[superAdmin-admin-saasAdmin]RoleToAccessRoute",
+  );
+}
+```
+
+To access the api you can use the **REST** controller with the path **POST /group**
+
+```js
+axios({
+  method: "POST",
+  url: "/group",
+  data: {
+    avatar: "String",
+    groupName: "String",
+  },
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroup`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroup",
+  "action": "create",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroup": { "id": "ID", "isActive": true }
+}
+```
+
+### Route: updateGroup
+
+_Route Definition_ : This route is used by admin to update user groups.
+
+_Route Type_ : update
+
+_Default access route_ : _PATCH_ `/group/:userGroupId`
+
+#### Parameters
+
+The updateGroup api has got 3 parameters
+
+| Parameter   | Type   | Required | Population                  |
+| ----------- | ------ | -------- | --------------------------- |
+| userGroupId | ID     | true     | request.params?.userGroupId |
+| groupName   | String | false    | request.body?.groupName     |
+| avatar      | String | false    | request.body?.avatar        |
+
+To access the api you can use the **REST** controller with the path **PATCH /group/:userGroupId**
+
+```js
+axios({
+  method: "PATCH",
+  url: `/group/${userGroupId}`,
+  data: {
+    groupName: "String",
+    avatar: "String",
+  },
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroup`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroup",
+  "action": "update",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroup": { "id": "ID", "isActive": true }
+}
+```
+
+### Route: getGroup
+
+_Route Definition_ : This route is used by admin roles or the users to get the user group information.
+
+_Route Type_ : get
+
+_Default access route_ : _GET_ `/group/:userGroupId`
+
+#### Parameters
+
+The getGroup api has got 1 parameter
+
+| Parameter   | Type | Required | Population                  |
+| ----------- | ---- | -------- | --------------------------- |
+| userGroupId | ID   | true     | request.params?.userGroupId |
+
+To access the api you can use the **REST** controller with the path **GET /group/:userGroupId**
+
+```js
+axios({
+  method: "GET",
+  url: `/group/${userGroupId}`,
+  data: {},
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroup`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroup",
+  "action": "get",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroup": { "id": "ID", "isActive": true }
+}
+```
+
+### Route: listGroups
+
+_Route Definition_ : This route is used by admin or user roles to get the list of groups.
+
+_Route Type_ : getList
+
+_Default access route_ : _GET_ `/groups`
+
+The listGroups api has got no parameters.
+
+To access the api you can use the **REST** controller with the path **GET /groups**
+
+```js
+axios({
+  method: "GET",
+  url: "/groups",
+  data: {},
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroups`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroups",
+  "action": "getList",
+  "appVersion": "Version",
+  "rowCount": "\"Number\"",
+  "userGroups": [{ "id": "ID", "isActive": true }, {}, {}],
+  "paging": {
+    "pageNumber": "Number",
+    "pageRowCount": "NUmber",
+    "totalRowCount": "Number",
+    "pageCount": "Number"
+  },
+  "filters": [],
+  "uiPermissions": []
+}
+```
+
+### Route: createGroupMember
+
+_Route Definition_ : This route is used by admin roles to add a user to a group.
+
+_Route Type_ : create
+
+_Default access route_ : _POST_ `/groupmember`
+
+#### Parameters
+
+The createGroupMember api has got 2 parameters
+
+| Parameter | Type | Required | Population            |
+| --------- | ---- | -------- | --------------------- |
+| groupId   | ID   | true     | request.body?.groupId |
+| userId    | ID   | true     | request.body?.userId  |
+
+To access the route the session should validated across these validations.
+
+```js
+/* 
+Validation Check: Check if the logged in user has [superAdmin-admin-saasAdmin] roles
+This validation will be executed on layer1
+*/
+if (
+  !(
+    this.userHasRole(this.ROLES.superAdmin) ||
+    this.userHasRole(this.ROLES.admin) ||
+    this.userHasRole(this.ROLES.saasAdmin)
+  )
+) {
+  throw new ForbiddenError(
+    "errMsg_userShoudlHave[superAdmin-admin-saasAdmin]RoleToAccessRoute",
+  );
+}
+```
+
+To access the api you can use the **REST** controller with the path **POST /groupmember**
+
+```js
+axios({
+  method: "POST",
+  url: "/groupmember",
+  data: {
+    groupId: "ID",
+    userId: "ID",
+  },
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroupMember`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroupMember",
+  "action": "create",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroupMember": { "id": "ID", "isActive": true }
+}
+```
+
+### Route: deleteGroupMember
+
+_Route Definition_ : This route is used by admin to delete a member from a group.
+
+_Route Type_ : delete
+
+_Default access route_ : _DELETE_ `/groupmember/:userGroupMemberId`
+
+#### Parameters
+
+The deleteGroupMember api has got 1 parameter
+
+| Parameter         | Type | Required | Population                        |
+| ----------------- | ---- | -------- | --------------------------------- |
+| userGroupMemberId | ID   | true     | request.params?.userGroupMemberId |
+
+To access the api you can use the **REST** controller with the path **DELETE /groupmember/:userGroupMemberId**
+
+```js
+axios({
+  method: "DELETE",
+  url: `/groupmember/${userGroupMemberId}`,
+  data: {},
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroupMember`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroupMember",
+  "action": "delete",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroupMember": { "id": "ID", "isActive": false }
+}
+```
+
+### Route: getGroupMember
+
+_Route Definition_ : This route is used by admin roles or the users to get the user group member information.
+
+_Route Type_ : get
+
+_Default access route_ : _GET_ `/groupmember/:userGroupMemberId`
+
+#### Parameters
+
+The getGroupMember api has got 1 parameter
+
+| Parameter         | Type | Required | Population                        |
+| ----------------- | ---- | -------- | --------------------------------- |
+| userGroupMemberId | ID   | true     | request.params?.userGroupMemberId |
+
+To access the api you can use the **REST** controller with the path **GET /groupmember/:userGroupMemberId**
+
+```js
+axios({
+  method: "GET",
+  url: `/groupmember/${userGroupMemberId}`,
+  data: {},
+  params: {},
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroupMember`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroupMember",
+  "action": "get",
+  "appVersion": "Version",
+  "rowCount": 1,
+  "userGroupMember": { "id": "ID", "isActive": true }
+}
+```
+
+### Route: listGroupMembers
+
+_Route Definition_ : This route is used by admin or user roles to get the list of group members of a group.
+
+_Route Type_ : getList
+
+_Default access route_ : _GET_ `/groupmembers`
+
+#### Parameters
+
+The listGroupMembers api has got 1 parameter
+
+| Parameter | Type | Required | Population             |
+| --------- | ---- | -------- | ---------------------- |
+| groupId   | ID   | true     | request.query?.groupId |
+
+To access the api you can use the **REST** controller with the path **GET /groupmembers**
+
+```js
+axios({
+  method: "GET",
+  url: "/groupmembers",
+  data: {},
+  params: {
+    groupId: '"ID"',
+  },
+});
+```
+
+The API response is encapsulated within a JSON envelope. Successful operations return an HTTP status code of 200 for get, getlist, update, or delete requests, and 201 for create requests. Each successful response includes a `"status": "OK"` property. For error handling, refer to the "Error Response" section.
+
+Following JSON represents the most comprehensive form of the **`userGroupMembers`** object in the respones. However, some properties may be omitted based on the object's internal logic.
+
+```json
+{
+  "status": "OK",
+  "statusCode": "200",
+  "elapsedMs": 126,
+  "ssoTime": 120,
+  "source": "db",
+  "cacheKey": "hexCode",
+  "userId": "ID",
+  "sessionId": "ID",
+  "requestId": "ID",
+  "dataName": "userGroupMembers",
+  "action": "getList",
+  "appVersion": "Version",
+  "rowCount": "\"Number\"",
+  "userGroupMembers": [{ "id": "ID", "isActive": true }, {}, {}],
   "paging": {
     "pageNumber": "Number",
     "pageRowCount": "NUmber",

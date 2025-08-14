@@ -1,7 +1,7 @@
 const { DBGetListSequelizeCommand } = require("dbCommand");
 const { sequelize, hexaLogger } = require("common");
 const { Op } = require("sequelize");
-const { User } = require("models");
+const { User, UserGroup, UserGroupMember } = require("models");
 
 class DbListUsersCommand extends DBGetListSequelizeCommand {
   constructor(input) {

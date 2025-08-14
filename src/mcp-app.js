@@ -81,6 +81,8 @@ app.post("/mcp", async (req, res) => {
     const {
       // main Database Crud Object Mcp Routers
       userMcpRouter,
+      userGroupMcpRouter,
+      userGroupMemberMcpRouter,
       getLoginRouter,
       getVerificationServicesRouter,
     } = require("mcpLayer")(initialHeaders);
@@ -90,6 +92,22 @@ app.post("/mcp", async (req, res) => {
       getVerificationServicesRouter(initialHeaders);
 
     userMcpRouter.forEach((mcpTool) =>
+      server.tool(
+        mcpTool.name,
+        mcpTool.description,
+        mcpTool.parameters,
+        mcpTool.controller,
+      ),
+    );
+    userGroupMcpRouter.forEach((mcpTool) =>
+      server.tool(
+        mcpTool.name,
+        mcpTool.description,
+        mcpTool.parameters,
+        mcpTool.controller,
+      ),
+    );
+    userGroupMemberMcpRouter.forEach((mcpTool) =>
       server.tool(
         mcpTool.name,
         mcpTool.description,

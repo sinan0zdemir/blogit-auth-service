@@ -97,9 +97,13 @@ app.use("", edgeRouter);
 const {
   // main Database Crud Object Rest Api Routers
   userRouter,
+  userGroupRouter,
+  userGroupMemberRouter,
 } = require("restLayer");
 
 app.use("", userRouter);
+app.use("", userGroupRouter);
+app.use("", userGroupMemberRouter);
 
 // swagger
 

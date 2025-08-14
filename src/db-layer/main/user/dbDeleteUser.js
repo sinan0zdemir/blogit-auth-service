@@ -10,6 +10,12 @@ const { User } = require("models");
 const { Op } = require("sequelize");
 const { hexaLogger } = require("common");
 
+const {
+  getIdListOfUserGroupMemberByField,
+  updateUserGroupMemberById,
+  deleteUserGroupMemberById,
+} = require("../userGroupMember");
+
 const { UserQueryCacheInvalidator } = require("./query-cache-classes");
 const { UserEntityCache } = require("./entity-cache-classes");
 
@@ -59,6 +65,72 @@ class DbDeleteUserCommand extends DBSoftDeleteSequelizeCommand {
 
   async transposeResult() {
     // transpose dbData
+  }
+
+  async syncJoins() {
+    const promises = [];
+    const dataId = this.dbData.id;
+    // relationTargetKey should be used instead of id
+    try {
+      // delete refrring objects
+      const idList_UserGroupMember_userId_user =
+        await getIdListOfUserGroupMemberByField(
+          "userId",
+          this.dbData.id,
+          false,
+        );
+      for (const itemId of idList_UserGroupMember_userId_user) {
+        promises.push(deleteUserGroupMemberById(itemId));
+      }
+
+      // update referring objects
+      const idList_UserGroupMember_ownerId_owner =
+        await getIdListOfUserGroupMemberByField(
+          "ownerId",
+          this.dbData.id,
+          false,
+        );
+      for (const itemId of idList_UserGroupMember_ownerId_owner) {
+        promises.push(updateUserGroupMemberById(itemId, { ownerId: null }));
+      }
+
+      // delete childs
+
+      // update childs
+
+      // delete & update parents ???
+
+      // delete and update referred parents
+
+      const results = await Promise.allSettled(promises);
+      for (const result of results) {
+        if (result instanceof Error) {
+          console.log(
+            "Single Error when synching delete of User on joined and parent objects:",
+            dataId,
+            result,
+          );
+          hexaLogger.insertError(
+            "SyncJoinError",
+            { function: "syncJoins", dataId: dataId },
+            "->syncJoins",
+            result,
+          );
+        }
+      }
+    } catch (err) {
+      console.log(
+        "Total Error when synching delete of User on joined and parent objects:",
+        dataId,
+        err,
+      );
+      hexaLogger.insertError(
+        "SyncJoinsTotalError",
+        { function: "syncJoins", dataId: dataId },
+        "->syncJoins",
+        err,
+      );
+    }
   }
 }
 

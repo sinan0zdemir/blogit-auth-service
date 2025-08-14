@@ -16,11 +16,48 @@ const { getRedisData, setRedisData } = require("common");
 
 const { Op } = require("sequelize");
 
+const { UserGroup, UserGroupMember } = require("models");
+
 const { getUserByQuery, createUser, updateUserById } = require("dbLayer");
 
 const BlogitSession = require("./blogit-session");
 
 class BlogitLoginSession extends BlogitSession {
+  async #getGroupsOfUser(userId) {
+    let groups = await this.#getGroupsOfUserFromSequelize(userId);
+
+    const groupIdList = groups.map((group) => group.groupId);
+    return groupIdList;
+  }
+
+  async #getGroupsFromSequelize() {
+    const options = { where: { isActive: { [Op.eq]: true } } };
+
+    const groups = await UserGroup.findAll(options);
+    return groups.map((group) => group.getData());
+  }
+
+  async #getGroupsOfUserFromSequelize(userId) {
+    const options = {
+      where: {
+        [Op.and]: [
+          { isActive: { [Op.eq]: true } },
+          { userId: { [Op.eq]: userId } },
+        ],
+      },
+    };
+    const groupsOfUser = await UserGroupMember.findAll(options);
+    return groupsOfUser;
+  }
+
+  async #collectUserGroups(userId) {
+    let groups = await this.#getGroupsFromSequelize();
+
+    const groupsOfUser = await this.#getGroupsOfUser(userId);
+    groups = groups.filter((group) => groupsOfUser.includes(group.id));
+    return groups;
+  }
+
   async #getUserFromDb(userField, userValue) {
     const where = {
       [Op.and]: [
@@ -115,6 +152,10 @@ class BlogitLoginSession extends BlogitSession {
 
     session.userId = user.id;
     session._USERID = user.id;
+
+    const userGroups = await this.#collectUserGroups(user.id);
+    session.userGroupNames = userGroups.map((group) => group.groupName);
+    session.userGroupIdList = userGroups.map((group) => group.id);
 
     return session;
   }
@@ -226,6 +267,7 @@ class BlogitLoginSession extends BlogitSession {
   async init() {
     await this.initSuperAdmin();
     await this.initUserManager();
+    await this.initAdminGroup();
   }
 
   async initSuperAdmin() {
@@ -274,6 +316,40 @@ class BlogitLoginSession extends BlogitSession {
       }
     } catch (err) {
       hexaLogger.error("Error while creating user manager user", err);
+    }
+  }
+
+  async initAdminGroup() {
+    const {
+      createUserGroup,
+      getUserGroupById,
+      getUserGroupMemberById,
+      createUserGroupMember,
+    } = require("dbLayer");
+    const adminGroupData = {
+      id: this.adminGroupId,
+      groupName: "Admins",
+    };
+    try {
+      const adminGroup = await getUserGroupById(adminGroupData.id);
+      if (!adminGroup) {
+        await createUserGroup(adminGroupData);
+      }
+
+      const adminGroupMemberData = {
+        id: this.adminGroupMemberId,
+        userId: this.superAdminId,
+        groupId: this.adminGroupId,
+        ownerId: this.superAdminId,
+      };
+      const adminGroupMember = await getUserGroupMemberById(
+        adminGroupMemberData.id,
+      );
+      if (!adminGroupMember) {
+        await createUserGroupMember(adminGroupMemberData);
+      }
+    } catch (err) {
+      hexaLogger.error("Error while creating admin group", err);
     }
   }
 

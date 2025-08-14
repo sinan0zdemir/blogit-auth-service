@@ -204,6 +204,200 @@ module.exports = (app) => {
           },
         ],
       },
+
+      {
+        name: "UserGroup",
+        description: "A data object that stores the user group information.",
+        reference: {
+          tableName: "userGroup",
+          properties: [
+            {
+              name: "groupName",
+              type: "String",
+            },
+
+            {
+              name: "avatar",
+              type: "String",
+            },
+          ],
+        },
+        endpoints: [
+          {
+            isAuth: true,
+            method: "POST",
+            url: "/group",
+            title: "createGroup",
+            query: [],
+
+            body: {
+              type: "json",
+              content: {
+                avatar: "String",
+                groupName: "String",
+              },
+            },
+
+            parameters: [],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "PATCH",
+            url: "/group/{userGroupId}",
+            title: "updateGroup",
+            query: [],
+
+            body: {
+              type: "json",
+              content: {
+                groupName: "String",
+                avatar: "String",
+              },
+            },
+
+            parameters: [
+              {
+                key: "userGroupId",
+                value: "",
+                description: "",
+              },
+            ],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "GET",
+            url: "/group/{userGroupId}",
+            title: "getGroup",
+            query: [],
+
+            parameters: [
+              {
+                key: "userGroupId",
+                value: "",
+                description: "",
+              },
+            ],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "GET",
+            url: "/groups",
+            title: "listGroups",
+            query: [],
+
+            parameters: [],
+            headers: [],
+          },
+        ],
+      },
+
+      {
+        name: "UserGroupMember",
+        description: "A data object that stores the members of the user group.",
+        reference: {
+          tableName: "userGroupMember",
+          properties: [
+            {
+              name: "groupId",
+              type: "ID",
+            },
+
+            {
+              name: "userId",
+              type: "ID",
+            },
+
+            {
+              name: "ownerId",
+              type: "ID",
+            },
+          ],
+        },
+        endpoints: [
+          {
+            isAuth: true,
+            method: "POST",
+            url: "/groupmember",
+            title: "createGroupMember",
+            query: [],
+
+            body: {
+              type: "json",
+              content: {
+                groupId: "ID",
+                userId: "ID",
+              },
+            },
+
+            parameters: [],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "DELETE",
+            url: "/groupmember/{userGroupMemberId}",
+            title: "deleteGroupMember",
+            query: [],
+
+            body: {
+              type: "json",
+              content: {},
+            },
+
+            parameters: [
+              {
+                key: "userGroupMemberId",
+                value: "",
+                description: "",
+              },
+            ],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "GET",
+            url: "/groupmember/{userGroupMemberId}",
+            title: "getGroupMember",
+            query: [],
+
+            parameters: [
+              {
+                key: "userGroupMemberId",
+                value: "",
+                description: "",
+              },
+            ],
+            headers: [],
+          },
+
+          {
+            isAuth: true,
+            method: "GET",
+            url: "/groupmembers",
+            title: "listGroupMembers",
+            query: [
+              {
+                key: "groupId",
+                value: "",
+                description:
+                  " An ID value to represent the group that the user is asssigned as a memeber to.. The parameter is used to query data.",
+                active: true,
+              },
+            ],
+
+            parameters: [],
+            headers: [],
+          },
+        ],
+      },
     ],
   };
 

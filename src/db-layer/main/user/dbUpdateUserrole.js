@@ -6,7 +6,7 @@ const {
   NotFoundError,
 } = require("common");
 
-const { User } = require("models");
+const { User, UserGroup, UserGroupMember } = require("models");
 const { Op } = require("sequelize");
 const { sequelize } = require("common");
 
